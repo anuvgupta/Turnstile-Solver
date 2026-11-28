@@ -261,6 +261,18 @@ services:
 Startup auto-fetches Camoufox browser. No exposed ports needed — the solver
 only needs to be reachable on the compose network.
 
+The repo's `docker-compose.yml` also keeps the Camoufox download out of the
+container's own files and clears browser profiles on restart. Both are set
+through environment variables, and both defaults need no configuration:
+
+| Variable | Default | What |
+|---|---|---|
+| `CAMOUFOX_CACHE_DIR` | named volume `camoufox-cache` | Where the Camoufox browser download (`/root/.cache/camoufox`, ~2.5 GB) is kept, so recreating the container doesn't download it again. Set it to a host path (e.g. `/mnt/user/system/turnstile-solver/camoufox`) to keep it outside Docker's storage. |
+| `TURNSTILE_TMP_SIZE` | `2g` | Size cap of the `/tmp` tmpfs. Playwright leaves a browser profile there whenever a browser dies; the tmpfs clears them on every restart. |
+
+Set them in the shell or in a `.env` read by the compose project that runs the
+service.
+
 ---
 
 ### 🎉 Sponsor
