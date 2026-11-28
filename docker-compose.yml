@@ -12,6 +12,17 @@ services:
     environment:
       - RUN_API_SOLVER=true
       - TZ=America/Chicago
+    volumes:
+      # Camoufox's browser download (~2.5 GB), fetched by run.sh on start.
+      # Kept across container recreates so it isn't downloaded again. Set
+      # CAMOUFOX_CACHE_DIR to a host path to keep it outside Docker's own
+      # storage; left unset, it lives in the named volume camoufox-cache.
+      - ${CAMOUFOX_CACHE_DIR:-camoufox-cache}:/root/.cache/camoufox
+    tmpfs:
+      # Playwright creates a browser profile under /tmp per launch and leaves
+      # it behind when a browser dies. A tmpfs clears them on every restart
+      # instead of letting them pile up in the container (~1.4 GB by Nov 2026).
+      - /tmp:exec,mode=1777,size=${TURNSTILE_TMP_SIZE:-2g}
     labels:
       autoheal: "true"
     healthcheck:
@@ -20,3 +31,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 120s
+
+volumes:
+  camoufox-cache:
